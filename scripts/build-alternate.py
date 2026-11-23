@@ -49,7 +49,15 @@ html = html.replace('v4 개인 최고 기록을 넘으면', '신규판 개인 �
 html = html.replace('v1~v3 랭킹은 각 탭에서 볼 수 있어요.', '기존판 랭킹과는 완전히 분리하여 운영합니다.')
 html = html.replace('v4 랭킹을 새로 시작해요', '독립 랭킹을 새로 시작해요')
 html = html.replace('<span class="edition">작은 발걸음, 커다란 모험.</span>', '<span class="edition">작은 발걸음, 커다란 모험. · 독립 랭킹</span>')
-# The alternate edition is independent of the arcade hub and installable on its own.
+# Keep the regular edition's header untouched.
+header_actions = '<div class="header-actions">'
+if header_actions not in html:
+    raise RuntimeError('Missing independent edition header actions')
+html = html.replace(
+    header_actions,
+    header_actions + '<a class="icon round-action arcade-home" href="https://dads-arcade.snugbrink3.chatgpt.site/" aria-label="아빠네 오락실 홈" title="아빠네 오락실">홈</a>',
+    1
+)
 html = html.replace('가루 오락실 앱 설치', '달려라 챠챠 독립판 설치')
 html = html.replace('title="가루 오락실 앱 설치"', 'title="독립판 설치"')
 html = html.replace('<script defer src="visit.js" data-garu-game="chacha"></script>', '')
@@ -71,6 +79,8 @@ html = html.replace('<div id="appMessage"', '''<dialog id="quizDialog" class="qu
 # Add visually distinct, mobile-friendly quiz buttons only to the independent edition.
 with (dst / 'style.css').open('a', encoding='utf-8') as css:
     css.write("""
+.arcade-home{text-decoration:none}
+@media(max-width:360px){.game-header .brand .paw{display:none}.game-header .header-actions{gap:4px}}
 .quiz-dialog{border:1px solid #73885e;border-radius:20px;max-width:min(94vw,540px);width:100%;padding:0;color:#f0f1e7;background:#1a231b;box-shadow:0 20px 80px #000b}
 .quiz-dialog::backdrop{background:#080c08d9}
 .quiz-shell{padding:clamp(18px,4vw,32px)}
@@ -160,7 +170,7 @@ standalone_pwa = """'use strict';
 (dst / 'pwa.js').write_text(standalone_pwa, encoding='utf-8')
 
 replace_file('sw.js', [
-    ("chacha-release-4.0.0-arcade-home-1", "chacha-alternate-release-4.1.1-quiz-2"),
+    ("chacha-release-4.0.0-arcade-home-1", "chacha-alternate-release-4.1.1-dads-arcade-1"),
     ("name.startsWith('chacha-release-')", "name.startsWith('chacha-alternate-release-')"),
     ("'./manifest.webmanifest','./assets/chowRun.jpg'", "'./manifest.webmanifest','./quiz-bank.js?v=1.0.0','./quiz-gate.js?v=1.1.0','./assets/chowRun.jpg'")
 ])
